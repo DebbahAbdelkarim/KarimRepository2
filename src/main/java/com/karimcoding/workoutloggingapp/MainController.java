@@ -12,12 +12,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class MainController {
 
     DataBase dataBase;
-    boolean loggedIn;
-    User loggedInUser;
+    User loggedInUser = null;
 
     @GetMapping("/")
     public String landingPage() {
-        if (loggedIn){return "home";}
+        if (loggedInUser != null){return "redirect:/home";}
 
         return "landingPage";
     }
@@ -33,27 +32,20 @@ public class MainController {
 
     @GetMapping("/login")
     public String logIn(Model model,
-                        @RequestParam String name,
                         @RequestParam String email,
                         @RequestParam String password) {
 
-        //I know something is wrong here, but I'm not sure how to fix this method yet.
-        //I don't know how to make it stop using the if statement before showing the
-        //page because I think that's what makes the error pages show up.
-        //Fuck
 
         for (User user: dataBase.getUsers()) {
-            if (       user.email().equals(email)
-                    && user.password().equals(password))
-            {
-                loggedIn = true;
-                loggedInUser = user;
-                return "home";
+            if (user.email().equals(email) && user.password().equals(password)) {
 
-            } else {return "error";}
+                loggedInUser = user;
+                return "redirect:home";
+
+            }
         }
 
-        return "logIn";
+        return "error";
     }
 
     @GetMapping("/signup")
@@ -61,9 +53,6 @@ public class MainController {
                          @RequestParam String name,
                          @RequestParam String email,
                          @RequestParam String password)
-
-    // Still to do.
-    // I think this is the only method that needs to be a post method.
 
     {return "signUp";}
 
