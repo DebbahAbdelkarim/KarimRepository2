@@ -5,14 +5,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequiredArgsConstructor
 public class MainController {
 
-    DataBase dataBase;
-    User loggedInUser = null;
+    private final DataBase dataBase;
+    private User loggedInUser = null;
 
     @GetMapping("/")
     public String landingPage() {
@@ -24,28 +25,30 @@ public class MainController {
     @GetMapping("/home")
     public String home(Model model) {
 
-        model.addAttribute("user_name", loggedInUser.name());
-        model.addAttribute("user_email", loggedInUser.email());
-
+        if (loggedInUser != null) {
+            model.addAttribute("user_name", loggedInUser.name());
+            model.addAttribute("user_email", loggedInUser.email());
+        }
         return "home";
     }
 
-    @GetMapping("/login")
-    public String logIn(Model model,
-                        @RequestParam String email,
-                        @RequestParam String password) {
-
+    @PostMapping("/logIn")
+    public String processLogin(@RequestParam String email,
+                               @RequestParam String password) {
 
         for (User user: dataBase.getUsers()) {
             if (user.email().equals(email) && user.password().equals(password)) {
 
                 loggedInUser = user;
-                return "redirect:home";
-
+                return "redirect:/home";
             }
         }
+        return "login";
+    }
 
-        return "error";
+    @GetMapping("/logIn")
+    public String showLoginPage() {
+        return "logIn";
     }
 
     @GetMapping("/signup")
