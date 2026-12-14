@@ -63,7 +63,7 @@ public class MainController {
     }
 
     @PostMapping("/signUp")
-    public String signUp(Model model,
+    public String processSignUp(Model model,
                          @RequestParam String name,
                          @RequestParam String email,
                          @RequestParam String password) {
