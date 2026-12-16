@@ -7,6 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequiredArgsConstructor
@@ -29,9 +30,6 @@ public class MainController {
             return "redirect:/login";
         }
 
-        model.addAttribute("user_name", loggedInUser.name());
-        model.addAttribute("user_email", loggedInUser.email());
-
         return "home";
     }
 
@@ -53,8 +51,7 @@ public class MainController {
         }
 
         model.addAttribute("name", loggedInUser.name());
-
-        return "loggedIn";
+        return "redirect:/home";
     }
 
     @GetMapping("/signUp")
@@ -71,6 +68,14 @@ public class MainController {
         dataBase.users.add(new User(name, email, password));
 
         return "signUp";
+    }
+
+    @GetMapping("/logOut")
+    public String logout(Model model){
+
+        loggedInUser = null;
+
+        return "redirect:/";
     }
 
     @GetMapping("/error")
