@@ -1,6 +1,7 @@
 package com.karimcoding.workoutloggingapp;
 
 import com.karimcoding.workoutloggingapp.entities.User;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,22 +15,27 @@ import jakarta.servlet.http.HttpSession;
 public class MainController {
 
     private final DataBase dataBase;
-    private User loggedInUser = null;
 
     @GetMapping("/")
-    public String landingPage() {
-        if (loggedInUser != null){return "redirect:/home";}
+    public String landingPage(Model model, HttpSession session) {
+        if (session.getAttribute("loggedInUser") != null){
+
+            return "redirect:/home";
+        }
 
         return "landingPage";
     }
 
     @GetMapping("/home")
-    public String home(Model model) {
+    public String home(Model model, HttpSession session) {
+
+
+        User loggedInUser = (User) session.getAttribute("loggedInUser");
 
         if (loggedInUser == null) {
-            return "redirect:/login";
+            return "redirect:/logIn";
         }
-
+        model.addAttribute("name", loggedInUser.name());
         return "home";
     }
 
@@ -40,18 +46,19 @@ public class MainController {
 
     @PostMapping("/logIn")
     public String processLogin(Model model,
+                               HttpSession session,
                                @RequestParam String email,
                                @RequestParam String password) {
 
         for (User user: dataBase.getUsers()) {
             if (user.email().equals(email) && user.password().equals(password)) {
 
-                loggedInUser = user;
+                session.setAttribute("loggedInUser", user);
+                return "redirect:/home";
             }
         }
 
-        model.addAttribute("name", loggedInUser.name());
-        return "redirect:/home";
+        return "error";
     }
 
     @GetMapping("/signUp")
@@ -61,19 +68,24 @@ public class MainController {
 
     @PostMapping("/signUp")
     public String processSignUp(Model model,
+                         HttpSession session,
                          @RequestParam String name,
                          @RequestParam String email,
                          @RequestParam String password) {
 
-        dataBase.users.add(new User(name, email, password));
+        User user = new User(name, email, password);
 
-        return "signUp";
+        dataBase.users.add(user);
+        session.setAttribute("loggedInUser", user);
+        model.addAttribute("name", user.name());
+
+        return "home";
     }
 
     @GetMapping("/logOut")
-    public String logout(Model model){
+    public String logout(Model model, HttpSession session){
 
-        loggedInUser = null;
+        session.invalidate();
 
         return "redirect:/";
     }
