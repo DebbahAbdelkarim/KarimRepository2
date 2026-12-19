@@ -1,7 +1,6 @@
 package com.karimcoding.workoutloggingapp;
 
 import com.karimcoding.workoutloggingapp.entities.User;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -58,7 +57,15 @@ public class MainController {
             }
         }
 
-        return "error";
+        return "loginError";
+    }
+
+    @GetMapping("/workout")
+    public String showWorkout(){
+
+        // Logic for retrieving the user's workouts from the workout dataBase goes here
+
+        return "workout";
     }
 
     @GetMapping("/signUp")
@@ -91,5 +98,5 @@ public class MainController {
     }
 
     @GetMapping("/error")
-    public String error() {return "error";}
+    public String error() {return "loginError";}
 }
